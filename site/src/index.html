@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MapForHuman — maps for everyone, including AI</title>
+<meta name="description" content="An open, community-supported map of the Seattle area that people, apps and AI agents can use, with its running cost published.">
+<link rel="canonical" href="https://maps.codefromhome.com/">
+<meta property="og:title" content="Maps for everyone. Including AI.">
+<meta property="og:description" content="Live 3D trip planning, an open MCP server for AI agents, and open books on what it costs to run.">
+<meta property="og:image" content="https://mapforhuman.codefromhome.com/social-preview.png">
+<meta name="theme-color" content="#06121f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./showcase.css">
+<script type="module" src="./main.ts"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="MapForHuman home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 18 L13 23 L23 18 L13 13 Z" fill="none" stroke="#5fd4ff" stroke-width="1.5"/><path d="M3 12 L13 17 L23 12 L13 7 Z" fill="none" stroke="#5fd4ff" stroke-width="1.5" opacity=".6"/><circle cx="13" cy="7" r="2.5" fill="#ff9a3c"/></svg>
+    MapForHuman
+  </a>
+  <nav aria-label="Main">
+    <a href="#plan">Live demo</a>
+    <a href="#ai">For AI</a>
+    <a href="#developers">Developers</a>
+    <a href="#cost">Running cost</a>
+    <a href="#sponsor">Sponsor</a>
+    <a href="https://github.com/nox-random-ideas/cfh-map-kit">GitHub</a>
+  </nav>
+  <a class="btn btn-accent" href="#support">Support the map</a>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="live" id="live-badge"><span class="dot"></span><span id="live-text">Loading the live map of Seattle</span></p>
+      <h1 id="hero-title">Maps for everyone.<br><span>Including AI.</span></h1>
+      <p class="lede">An open, community-supported map of the Seattle area. People, apps and AI agents can all use it, and we publish exactly what it costs to run.</p>
+      <div class="actions">
+        <a class="btn btn-accent btn-lg" href="#plan">Plan a trip</a>
+        <a class="btn btn-ghost btn-lg" href="#ai">Connect your AI</a>
+      </div>
+    </div>
+    <aside class="trip-card" id="trip-card" aria-live="polite">
+      <p class="trip-route" id="trip-title">Pike Place Market → Seattle Center</p>
+      <p class="trip-time"><strong id="trip-duration">—</strong> <span id="trip-mode">by transit</span></p>
+      <div class="trip-bar" id="trip-bar"></div>
+      <p class="trip-note" id="trip-note">Planning a live route…</p>
+    </aside>
+  </div>
+</section>
+
+<section class="wrap planner" id="plan" aria-labelledby="plan-title">
+  <h2 class="sr-only" id="plan-title">Plan a trip</h2>
+  <form class="panel plan-form" id="plan-form" novalidate>
+    <label>From<input name="from" autocomplete="off" value="Pike Place Market" required></label>
+    <label>To<input name="to" autocomplete="off" value="Seattle Center" required></label>
+    <fieldset class="modes">
+      <legend class="sr-only">Travel mode</legend>
+      <label><input type="radio" name="mode" value="walk"><span>Walk</span></label>
+      <label><input type="radio" name="mode" value="bike"><span>Bike</span></label>
+      <label><input type="radio" name="mode" value="transit" checked><span>Transit</span></label>
+      <label><input type="radio" name="mode" value="drive"><span>Drive</span></label>
+    </fieldset>
+    <button class="btn btn-accent" type="submit">Plan trip</button>
+  </form>
+  <p class="plan-status" id="plan-status" role="status"></p>
+  <p class="fine">Routes cover a 50-mile circle around Seattle. If there's no route, we tell you, and we never draw a made-up straight line. Directions work while this page is open in your browser. For turn-by-turn guidance, use the <a href="/directions/">full directions page</a>.</p>
+</section>
+
+<section class="wrap split" aria-labelledby="layers-title">
+  <div>
+    <p class="eyebrow">One map, many layers</p>
+    <h2 id="layers-title">Streets, terrain, transit and AI. All on one open map.</h2>
+    <p class="body">Every layer is drawn in code from open data: OpenStreetMap streets and buildings, public elevation, and the region's own transit feeds. Each one shows where it came from and how fresh it is.</p>
+    <ul class="ticks">
+      <li>Streets and buildings: OpenStreetMap, Washington extract of November 2, 2026</li>
+      <li>Terrain: public elevation models</li>
+      <li>Transit: eight agencies' published timetables, with live trip updates</li>
+      <li>AI: the same map through an open MCP server</li>
+    </ul>
+  </div>
+  <figure class="layers">
+    <svg id="layers-svg" viewBox="0 0 680 560" role="img" aria-label="Illustration: four map layers floating above each other, labelled AI, transit, terrain and streets"></svg>
+    <figcaption>Illustration</figcaption>
+  </figure>
+</section>
+
+<section class="band" id="ai" aria-labelledby="ai-title">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">For AI agents</p>
+      <h2 id="ai-title">Give your AI a map it can show you.</h2>
+      <p class="body">Our open MCP server is in development. It lets an AI agent search places, plan real trips and show an interactive map right in the chat, in any client that speaks MCP.</p>
+      <pre class="code" aria-label="Example MCP client setup"><span class="c">// Your MCP client's settings. Package not published yet.</span>
+{ "mcpServers": { "mapforhuman": {
+    "command": "npx",
+    "args": ["-y", "@cfh-map-kit/mcp"],
+    "env": { "MAPFORHUMAN_API_KEY": "your-trial-key" }
+} } }</pre>
+      <p class="tools"><code>search_place</code> <code>plan_trip</code> <code>show_map</code></p>
+      <div class="actions">
+        <a class="btn btn-accent" href="#developers">Get a trial key</a>
+        <a class="btn btn-ghost" href="https://github.com/nox-random-ideas/cfh-map-kit">Follow it on GitHub</a>
+      </div>
+    </div>
+    <div class="chat" aria-label="Example conversation">
+      <p class="bubble">How do I get from Capitol Hill to Discovery Park by transit this evening?</p>
+      <p class="reply">Here's a live plan from MapForHuman. The map below shows the route. Check the boarding times before you leave.</p>
+      <div class="map-card">
+        <svg viewBox="0 0 520 220" role="img" aria-label="Illustration of a MapForHuman map card inside an AI chat, with a route from Capitol Hill to Discovery Park"><g id="mini-streets"></g><path d="M440 160 C380 150 330 120 280 118 S150 90 70 60" fill="none" stroke="#ff9a3c" stroke-width="3.5" class="glow"/><circle cx="440" cy="160" r="6" fill="#ff9a3c"/><circle cx="70" cy="60" r="7" fill="none" stroke="#5fd4ff" stroke-width="2"/><text x="452" y="182">Capitol Hill</text><text x="40" y="44">Discovery Park</text></svg>
+        <p class="card-foot"><span>MapForHuman · show_map</span><span>Example, not a live answer</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap split" id="developers" aria-labelledby="dev-title">
+  <div>
+    <p class="eyebrow">Developers</p>
+    <h2 id="dev-title">Try it free with your own key</h2>
+    <p class="body">Sign up with your email and we'll send a code to confirm it's you. Your key works with the web SDK and the routing API, and will work with the MCP server when it's released.</p>
+    <div class="actions"><a class="btn btn-accent" href="/developers/">Request a trial key</a><a class="btn btn-ghost" href="https://github.com/nox-random-ideas/cfh-map-kit">SDK on GitHub</a></div>
+  </div>
+  <div class="tiers">
+    <div class="tier"><p class="k">Trial</p><p class="v">Free · 15 days</p><p>Verified by email. Up to 500 requests a day.</p></div>
+    <div class="tier tier-gold"><p class="k">Sponsor</p><p class="v">Higher limits</p><p>Sponsors' keys get higher daily limits, set by tier and still capped.</p></div>
+    <div class="tier tier-wide"><p>Keys only work from the sites you list. We email you only about your key, and never for marketing.</p></div>
+  </div>
+</section>
+
+<section class="band" id="cost" aria-labelledby="cost-title">
+  <div class="wrap">
+    <p class="eyebrow">Open books</p>
+    <h2 id="cost-title">What it costs to keep Seattle's open map running</h2>
+    <div class="metrics">
+      <div class="metric"><p class="k">Running cost</p><p class="v" id="cost-day">$—</p><p class="s">per day, before any visitors</p></div>
+      <div class="metric"><p class="k">Per month</p><p class="v" id="cost-month">$—</p><p class="s" id="cost-window">Azure actual cost</p></div>
+      <div class="metric"><p class="k">Funding received</p><p class="v gold" id="fund-received">$—</p><p class="s" id="fund-source">Patreon is not connected yet</p></div>
+      <div class="metric"><p class="k">Funded this month</p><p class="v" id="fund-pct">—</p><p class="s">of the monthly running cost</p></div>
+    </div>
+    <div class="panel cost-panel">
+      <div class="meter" role="img" id="fund-meter" aria-label="Share of the monthly running cost that is funded"><span id="fund-bar"></span></div>
+      <div class="rows" id="cost-rows"></div>
+      <p class="fine" id="cost-updated">Totals from Azure Cost Management.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="sponsor" aria-labelledby="sponsor-title">
+  <div class="split-head">
+    <div><p class="eyebrow gold">Sponsors</p><h2 id="sponsor-title">Put your name on an open map</h2><p class="body">Sponsors are shown here, and their API keys get higher limits. Sponsorship is advertising. It isn't an investment or a tax-deductible donation.</p></div>
+    <a class="btn btn-gold" href="/sponsors/">Ask about sponsoring</a>
+  </div>
+  <div class="slots"><p>Your organization here</p><p>Your organization here</p><p>Your organization here</p></div>
+</section>
+
+<section class="wrap" id="support" aria-labelledby="support-title">
+  <div class="support">
+    <svg id="support-svg" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"></svg>
+    <div><h2 id="support-title">Keep the map open for everyone</h2><p>Monthly support will pay for servers and data, and every dollar shows in the open books above. Our Patreon page opens soon. Until then, you can tell us you'd back it.</p></div>
+    <a class="btn btn-accent btn-lg" href="/support/">Tell us you'd back it</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>MapForHuman by Code From Home. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the ODbL, plus public elevation data and regional transit feeds. Live figures show when they were last updated, and examples are labelled.</p>
+    <nav aria-label="Footer"><a href="https://github.com/nox-random-ideas/cfh-map-kit">Open source</a><a href="/directions-method/">Data sources</a><a href="/privacy/">Privacy</a><a href="https://mapforhuman.codefromhome.com/">MapForHuman</a></nav>
+  </div>
+</footer>
+</body>
+</html>
