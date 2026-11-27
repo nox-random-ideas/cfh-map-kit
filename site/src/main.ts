@@ -158,3 +158,45 @@ if (webgl()) {
   const start = () => import('./scene').then(m => m.startScene($('scene'), { reducedMotion })).then(api => { scene = api; if (pending) api.setRoute(pending.coords); }).catch(() => { /* the page works without the scene */ });
   if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback(f: () => void, o: object): void }).requestIdleCallback(start, { timeout: 800 }); else setTimeout(start, 200);
 }
+
+// Trail fly-by: loaded only when its section nears the viewport.
+function flyby() {
+  const section = $('trails'), loading = $('fly-loading');
+  if (!webgl()) { loading.textContent = 'The trail fly-by needs WebGL, which this browser does not offer.'; return; }
+  let started = false;
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || started) return; started = true; io.disconnect();
+    import('./flyby').then(async m => {
+      const ui = {
+        root: $('fly'), labels: $('fly-labels'), play: $<HTMLButtonElement>('fly-play'), progress: $<HTMLInputElement>('fly-progress'),
+        profile: $<HTMLCanvasElement>('fly-profile'), status: $('fly-status'), traceHint: $('fly-trace-hint'),
+        hud: { name: $('fly-name'), dist: $('fly-dist'), ele: $('fly-ele'), gain: $('fly-gain'), grade: $('fly-grade') }
+      };
+      const api = await m.startFlyby($('fly-canvas'), ui, { reducedMotion });
+      loading.remove();
+      for (const id of ['fly-trails', 'fly-file', 'fly-trace', 'fly-play', 'fly-progress']) ($(id) as HTMLInputElement).disabled = false;
+      const trails = $('fly-trails'), trace = $('fly-tracebar'), pick = section.querySelector('.fly-pick') as HTMLElement;
+      trails.addEventListener('change', e => api.choosePreset((e.target as HTMLInputElement).value));
+      section.querySelectorAll<HTMLInputElement>('input[name="fly-style"]').forEach(r => r.addEventListener('change', () => api.setStyle(r.value)));
+      ui.play.addEventListener('click', () => api.toggle());
+      $<HTMLSelectElement>('fly-speed').addEventListener('change', e => api.setSpeed(Number((e.target as HTMLSelectElement).value)));
+      ui.progress.addEventListener('input', () => api.seek(Number(ui.progress.value) / 1000));
+      const clearPreset = () => trails.querySelectorAll<HTMLInputElement>('input').forEach(i => { i.checked = false; });
+      $<HTMLInputElement>('fly-file').addEventListener('change', async e => {
+        const input = e.target as HTMLInputElement, file = input.files?.[0]; if (!file) return;
+        ui.status.classList.remove('err');
+        try { await api.loadFile(file); clearPreset(); } catch (err) { ui.status.textContent = (err as Error).message || 'That file could not be read.'; ui.status.classList.add('err'); }
+        input.value = '';
+      });
+      const endTrace = () => { trace.hidden = true; pick.hidden = false; };
+      $('fly-trace').addEventListener('click', () => { api.startTrace(); trace.hidden = false; pick.hidden = true; ui.status.textContent = 'Trace mode: drag to move the view, click to add points.'; });
+      $('fly-undo').addEventListener('click', () => api.undoTrace());
+      $('fly-cancel').addEventListener('click', () => { api.cancelTrace(); endTrace(); ui.status.textContent = ''; });
+      $('fly-done').addEventListener('click', () => { if (api.finishTrace()) { clearPreset(); endTrace(); } });
+      const r0 = trails.querySelector<HTMLInputElement>('input[value="mount-si"]'); if (r0) r0.checked = true; api.choosePreset('mount-si', false);
+      const checked = section.querySelector<HTMLInputElement>('input[name="fly-style"]:checked'); if (checked && checked.value !== 'glass') api.setStyle(checked.value);
+    }).catch(() => { loading.textContent = 'The trail fly-by could not load right now. Please try again later.'; });
+  }, { rootMargin: '600px 0px' });
+  io.observe(section);
+}
+flyby();

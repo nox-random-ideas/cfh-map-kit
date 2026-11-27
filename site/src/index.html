@@ -23,6 +23,7 @@
   </a>
   <nav aria-label="Main">
     <a href="#plan">Live demo</a>
+    <a href="#trails">Trail fly-by</a>
     <a href="#ai">For AI</a>
     <a href="#developers">Developers</a>
     <a href="#cost">Running cost</a>
@@ -70,6 +71,70 @@
   </form>
   <p class="plan-status" id="plan-status" role="status"></p>
   <p class="fine">Routes cover a 50-mile circle around Seattle. If there's no route, we tell you, and we never draw a made-up straight line. Directions work while this page is open in your browser. For turn-by-turn guidance, use the <a href="/directions/">full directions page</a>.</p>
+</section>
+
+<section class="trails" id="trails" aria-labelledby="trails-title">
+  <div class="wrap trails-head">
+    <p class="eyebrow">Trail fly-by · Mount Si</p>
+    <h2 id="trails-title">Fly a trail before you hike it.</h2>
+    <p class="body">Real terrain around Mount Si, Little Si and Rattlesnake Ledge, drawn live in your browser. Pick a trail, drop in your own GPX file, or trace a route with your mouse. You can change the look while it flies.</p>
+  </div>
+  <div class="fly" id="fly" data-style="glass">
+    <div class="fly-stage">
+      <div class="fly-canvas" id="fly-canvas"></div>
+      <div class="fly-labels" id="fly-labels" aria-hidden="true"></div>
+      <p class="fly-loading" id="fly-loading">Loading Mount Si terrain…</p>
+      <div class="fly-hud" aria-label="Trail statistics">
+        <p class="fly-name" id="fly-name">Choose a trail</p>
+        <dl>
+          <div><dt>Distance</dt><dd id="fly-dist">—</dd></div>
+          <div><dt>Elevation</dt><dd id="fly-ele">—</dd></div>
+          <div><dt>Climbed</dt><dd id="fly-gain">—</dd></div>
+          <div><dt>Grade</dt><dd id="fly-grade">—</dd></div>
+        </dl>
+      </div>
+      <fieldset class="fly-styles">
+        <legend class="sr-only">Map style</legend>
+        <label><input type="radio" name="fly-style" value="glass" checked><span>Glass</span></label>
+        <label><input type="radio" name="fly-style" value="ember"><span>Ember</span></label>
+        <label><input type="radio" name="fly-style" value="hologram"><span>Hologram</span></label>
+        <label><input type="radio" name="fly-style" value="daylight"><span>Daylight</span></label>
+      </fieldset>
+    </div>
+    <div class="fly-dock">
+      <div class="fly-pick">
+        <fieldset class="fly-trails" id="fly-trails" disabled>
+          <legend class="sr-only">Trail</legend>
+          <label><input type="radio" name="fly-trail" value="mount-si"><span>Mount Si</span></label>
+          <label><input type="radio" name="fly-trail" value="little-si"><span>Little Si</span></label>
+          <label><input type="radio" name="fly-trail" value="rattlesnake"><span>Rattlesnake Ledge</span></label>
+          <label><input type="radio" name="fly-trail" value="teneriffe"><span>Teneriffe Falls</span></label>
+        </fieldset>
+        <div class="fly-own">
+          <label class="btn btn-ghost fly-file">Upload GPX<input type="file" id="fly-file" accept=".gpx,.geojson,.json,application/gpx+xml,application/geo+json" disabled></label>
+          <button class="btn btn-ghost" type="button" id="fly-trace" disabled>Trace a route</button>
+        </div>
+      </div>
+      <div class="fly-tracebar" id="fly-tracebar" hidden>
+        <p id="fly-trace-hint">Click the terrain to drop points along your route.</p>
+        <button class="btn btn-ghost" type="button" id="fly-undo">Undo</button>
+        <button class="btn btn-ghost" type="button" id="fly-cancel">Cancel</button>
+        <button class="btn btn-accent" type="button" id="fly-done">Fly this route</button>
+      </div>
+      <div class="fly-bar">
+        <button class="btn btn-accent fly-play" type="button" id="fly-play" aria-pressed="false" disabled>Fly the trail</button>
+        <label class="fly-speed">Speed
+          <select id="fly-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </label>
+        <div class="fly-scrub">
+          <canvas id="fly-profile" aria-hidden="true"></canvas>
+          <input type="range" id="fly-progress" min="0" max="1000" value="0" aria-label="Position along the trail" disabled>
+        </div>
+      </div>
+      <p class="fly-status" id="fly-status" role="status"></p>
+      <p class="fine">Terrain: USGS 3D Elevation Program, public domain, about 26 m detail with no vertical exaggeration. Trails: © OpenStreetMap contributors. Trails can be incomplete, closed or rerouted, so this is a visualization, not hiking guidance. Files you load stay in your browser and are never uploaded.</p>
+    </div>
+  </div>
 </section>
 
 <section class="wrap split" aria-labelledby="layers-title">
