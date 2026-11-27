@@ -28,23 +28,23 @@ export type FlybyUi = {
 type Style = {
   bg: string; fog: string; fogDensity: number; low: string; high: string; snow: string; snowLine: number; ambient: number; shade: number;
   contour: string; contourAlpha: number; additive: number; minor: number; grid: number; dots: number; sweep: number;
-  network: string; networkAlpha: number; trail: string; done: string; glow: string; glowAlpha: number; marker: string; bloom: number; dark: boolean;
+  network: string; networkAlpha: number; trail: string; done: string; glow: string; glowAlpha: number; marker: string; bloom: number; threshold: number; dark: boolean;
 };
 export const STYLES: Record<string, Style> = {
-  ember: { bg: '#0a0c0f', fog: '#0c0f13', fogDensity: 0.000105, low: '#1a1d22', high: '#6d7178', snow: '#dfe3e8', snowLine: 1180, ambient: 0.24, shade: 1.3,
+  ember: { bg: '#0a0c0f', fog: '#0c0f13', fogDensity: 0.000105, low: '#1a1d22', high: '#6d7178', snow: '#b4b9c1', snowLine: 1180, ambient: 0.24, shade: 1.15,
     contour: '#ffffff', contourAlpha: 0.05, additive: 1, minor: 50, grid: 0, dots: 0, sweep: 0,
-    network: '#ff5a14', networkAlpha: 0.55, trail: '#ff8a3d', done: '#ffd2a6', glow: '#ff5500', glowAlpha: 0.38, marker: '#fff1dc', bloom: 0.9, dark: true },
+    network: '#ff5a14', networkAlpha: 0.55, trail: '#ff8a3d', done: '#ffd2a6', glow: '#ff5500', glowAlpha: 0.38, marker: '#fff1dc', bloom: 0.8, threshold: 0.55, dark: true },
   hologram: { bg: '#010503', fog: '#020906', fogDensity: 0.00009, low: '#02110a', high: '#08331e', snow: '#08331e', snowLine: 9999, ambient: 0.18, shade: 0.55,
     contour: '#3dff9e', contourAlpha: 0.6, additive: 1, minor: 25, grid: 0.18, dots: 1, sweep: 1,
-    network: '#1fd17a', networkAlpha: 0.2, trail: '#7dffc0', done: '#effff6', glow: '#3dff9e', glowAlpha: 0.2, marker: '#effff6', bloom: 0.75, dark: true },
+    network: '#1fd17a', networkAlpha: 0.2, trail: '#7dffc0', done: '#effff6', glow: '#3dff9e', glowAlpha: 0.2, marker: '#effff6', bloom: 0.75, threshold: 0.35, dark: true },
   glass: { bg: '#06121f', fog: '#06121f', fogDensity: 0.0001, low: '#0a2338', high: '#2b5d88', snow: '#4f86b4', snowLine: 1250, ambient: 0.36, shade: 0.95,
     contour: '#5fd4ff', contourAlpha: 0.5, additive: 1, minor: 25, grid: 0, dots: 0, sweep: 0,
-    network: '#5fd4ff', networkAlpha: 0.2, trail: '#ff9a3c', done: '#ffe1b0', glow: '#ff9a3c', glowAlpha: 0.32, marker: '#fff4e0', bloom: 0.8, dark: true },
+    network: '#5fd4ff', networkAlpha: 0.2, trail: '#ff9a3c', done: '#ffe1b0', glow: '#ff9a3c', glowAlpha: 0.32, marker: '#fff4e0', bloom: 0.8, threshold: 0.35, dark: true },
   daylight: { bg: '#e9ece4', fog: '#e9ece4', fogDensity: 0.000035, low: '#a9cf95', high: '#e6dcc6', snow: '#fbfbf8', snowLine: 1250, ambient: 0.38, shade: 0.85,
     contour: '#6b4f33', contourAlpha: 0.45, additive: 0, minor: 25, grid: 0, dots: 0, sweep: 0,
-    network: '#8a5a33', networkAlpha: 0.6, trail: '#e23d28', done: '#9c1d10', glow: '#ff6a4d', glowAlpha: 0.4, marker: '#9c1d10', bloom: 0, dark: false }
+    network: '#8a5a33', networkAlpha: 0.6, trail: '#e23d28', done: '#9c1d10', glow: '#ff6a4d', glowAlpha: 0.4, marker: '#9c1d10', bloom: 0, threshold: 0.35, dark: false }
 };
-const NUM = ['fogDensity', 'snowLine', 'ambient', 'shade', 'contourAlpha', 'additive', 'minor', 'grid', 'dots', 'sweep', 'networkAlpha', 'glowAlpha', 'bloom'] as const;
+const NUM = ['fogDensity', 'snowLine', 'ambient', 'shade', 'contourAlpha', 'additive', 'minor', 'grid', 'dots', 'sweep', 'networkAlpha', 'glowAlpha', 'bloom', 'threshold'] as const;
 const COL = ['bg', 'fog', 'low', 'high', 'snow', 'contour', 'network', 'trail', 'done', 'glow', 'marker'] as const;
 
 const TERRAIN_VS = /* glsl */`
@@ -242,7 +242,7 @@ export async function startFlyby(host: HTMLElement, ui: FlybyUi, { reducedMotion
     markerMat.color.copy(c('marker')); beamMat.color.copy(c('glow')); ringMat.color.copy(c('glow')); ringMat.opacity = 0.25 + 0.6 * n('dots');
     traceMat.color.copy(c('trail')); traceDotMat.color.copy(c('done'));
     dotMat.color.copy(c('contour')); dotMat.opacity = 0.55 * n('dots');
-    if (bloom) bloom.strength = n('bloom');
+    if (bloom) { bloom.strength = n('bloom'); bloom.threshold = n('threshold'); }
   }
 
   // ---- Post-processing (skipped on small or slower devices) ----
